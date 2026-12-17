@@ -1,0 +1,60 @@
+# Environment variables & secrets (NEVER commit real keys)
+.env
+.env.*
+!.env.example
+# Block stray JSON files (e.g., downloaded service-account keys) by default;
+# only allowlist synthetic sample fixtures and golden evaluation data.
+*.json
+!data/rubrics/*.json
+!data/sample_mocks/*.json
+!eval/*.json
+*.pem
+*.key
+secrets/
+
+# Private local scans, student answer sheets & school papers
+# (Always store real home mock papers inside private_mocks/)
+private_mocks/
+*.pdf
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.heic
+*.tiff
+!docs/*.png
+
+# Local databases, logs & runtime artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite3-journal
+logs/
+*.log
+.adk/
+
+# Python virtual environments & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Terraform state & local variable overrides
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

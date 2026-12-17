@@ -1,0 +1,352 @@
+{
+  "paper_id": "mock_02_science_audit_synth",
+  "mode": "teacher_audit",
+  "subject": "Science",
+  "school_alias": "Demo Public School",
+  "student_alias": "student_demo_01",
+  "max_total": 20.0,
+  "cover_grid_section_totals": {
+    "A": 6.0,
+    "B": 6.5,
+    "C": 4.5
+  },
+  "cover_grid_grand_total": 16.0,
+  "note": "100% synthetic teacher-graded mock paper illustrating strict bias, lenient bias, cover-grid clerical totaling error (16.0 vs 17.0), and longitudinal improvement over mock_01.",
+  "questions": [
+    {
+      "question_number": "1",
+      "section": "A",
+      "topic": "Life Processes",
+      "question_format": "mcq",
+      "max_marks": 1.0,
+      "human_evaluator_marks": 1.0,
+      "prompt_text": "Name the basic filtration unit present in the human kidney.",
+      "student_answer": "(a) Nephron",
+      "demo_steps": [
+        {
+          "step_id": "choice",
+          "description": "Identify nephron.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct."
+        }
+      ]
+    },
+    {
+      "question_number": "2",
+      "section": "A",
+      "topic": "Our Environment",
+      "question_format": "sa",
+      "max_marks": 2.0,
+      "human_evaluator_marks": 2.0,
+      "prompt_text": "State the 10% law of energy transfer and explain why energy flow in a food chain is unidirectional.",
+      "student_answer": "Only 10% of energy moves to the next trophic level; the rest is lost as heat, so energy keeps decreasing up the chain.",
+      "demo_steps": [
+        {
+          "step_id": "ten_percent",
+          "description": "State 10% energy transfer and 90% loss to environment/heat.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "10% law accurately explained."
+        },
+        {
+          "step_id": "loss_progress",
+          "description": "Note progressively less energy at higher levels.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Stated correctly."
+        },
+        {
+          "step_id": "no_revert_kw",
+          "description": "Explicitly state energy cannot revert to the previous trophic level / sun.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_keyword",
+          "missing_keywords": ["cannot revert to previous trophic level"],
+          "rationale": "Omitted explicit 'unidirectional / cannot revert' phrase; teacher was lenient awarding 2/2."
+        }
+      ]
+    },
+    {
+      "question_number": "3",
+      "section": "A",
+      "topic": "Life Processes",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "human_evaluator_marks": 3.0,
+      "prompt_text": "State three differences between autotrophic and heterotrophic nutrition.",
+      "student_answer": "1. Autotrophs synthesize food from CO2 and H2O; heterotrophs obtain food from other organisms. 2. Chlorophyll/light (or chemical energy) is required in autotrophs; absent in heterotrophs. 3. Example: green plants vs humans.",
+      "demo_steps": [
+        {
+          "step_id": "diff_1",
+          "description": "Source/synthesis of food.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Clear contrast."
+        },
+        {
+          "step_id": "diff_2",
+          "description": "Role of chlorophyll/energy source.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Clear contrast."
+        },
+        {
+          "step_id": "diff_3",
+          "description": "Valid example pair.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Valid examples."
+        }
+      ]
+    },
+    {
+      "question_number": "4",
+      "section": "B",
+      "topic": "Acids Bases and Salts",
+      "question_format": "mcq",
+      "max_marks": 1.0,
+      "human_evaluator_marks": 1.0,
+      "prompt_text": "What is the pH of pure distilled water at 298 K?",
+      "student_answer": "(b) 7",
+      "demo_steps": [
+        {
+          "step_id": "choice",
+          "description": "Select pH 7.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct."
+        }
+      ]
+    },
+    {
+      "question_number": "5",
+      "section": "B",
+      "topic": "Chemical Reactions",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "human_evaluator_marks": 3.0,
+      "prompt_text": "Define a displacement reaction. Write the balanced equation when an iron nail is dipped in copper sulphate solution and state two observations.",
+      "student_answer": "A more reactive element displaces a less reactive element from its salt solution. Fe + CuSO4 -> FeSO4 + Cu. Observations: blue solution fades to pale green, and a reddish-brown coating forms on the nail.",
+      "demo_steps": [
+        {
+          "step_id": "def",
+          "description": "Define displacement by reactivity.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct definition."
+        },
+        {
+          "step_id": "eq",
+          "description": "Balanced equation Fe + CuSO4 -> FeSO4 + Cu.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Balanced."
+        },
+        {
+          "step_id": "obs_1",
+          "description": "Blue solution turns pale green.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct observation."
+        },
+        {
+          "step_id": "obs_2",
+          "description": "Reddish-brown copper deposit on iron nail.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct observation."
+        }
+      ]
+    },
+    {
+      "question_number": "6",
+      "section": "B",
+      "topic": "Carbon and its Compounds",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "human_evaluator_marks": 2.5,
+      "prompt_text": "For ethanol (CH3CH2OH), write (a) its functional group, (b) the chemical equation for its oxidation to ethanoic acid, and (c) the oxidizing agent required.",
+      "student_answer": "(a) Hydroxyl group (-OH). (b) CH3CH2OH + 2[O] -> CH3COOH + H2O (with heat). (c) Catalyst is used.",
+      "demo_steps": [
+        {
+          "step_id": "func_group",
+          "description": "Identify hydroxyl (-OH) functional group.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct."
+        },
+        {
+          "step_id": "reactants_products",
+          "description": "Correct oxidation equation CH3CH2OH -> CH3COOH + H2O.",
+          "max_marks": 1.5,
+          "awarded_marks": 1.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct chemical equation."
+        },
+        {
+          "step_id": "heat_condition",
+          "description": "Mention heating condition.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Heat mentioned."
+        },
+        {
+          "step_id": "oxidizing_agent",
+          "description": "Name alkaline KMnO4 or acidified K2Cr2O7.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_keyword",
+          "missing_keywords": ["alkaline kmno4"],
+          "rationale": "Specific oxidizing agent omitted."
+        }
+      ]
+    },
+    {
+      "question_number": "7",
+      "section": "C",
+      "topic": "Light Reflection and Refraction",
+      "question_format": "diagram",
+      "max_marks": 2.0,
+      "human_evaluator_marks": 0.5,
+      "prompt_text": "Draw a ray diagram showing image formation by a convex lens when an object is placed beyond 2F1.",
+      "student_answer": "Convex lens and principal axis labeled with F1, 2F1, O, F2, 2F2. Parallel ray refracts through F2; ray through O passes undeviated; inverted image formed between F2 and 2F2. Directional arrowheads omitted on rays.",
+      "demo_steps": [
+        {
+          "step_id": "outline",
+          "description": "Convex lens, principal axis, and marked focus points.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Clean lens outline and labels."
+        },
+        {
+          "step_id": "ray_parallel",
+          "description": "Incident ray parallel to axis refracting through F2.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct ray path."
+        },
+        {
+          "step_id": "ray_optical_center",
+          "description": "Ray through optical center O forming inverted image between F2 and 2F2.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct intersection and image placement."
+        },
+        {
+          "step_id": "arrows",
+          "description": "Directional arrowheads on incident and refracted rays.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "incomplete_diagram",
+          "rationale": "Only arrowheads were missing (-0.5); human deduction of -1.5 was overly strict."
+        }
+      ]
+    },
+    {
+      "question_number": "8",
+      "section": "C",
+      "topic": "Electricity",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "human_evaluator_marks": 3.0,
+      "prompt_text": "Calculate the resistance of a copper wire of length 2 m and cross-sectional area 1.0 x 10^-6 m^2 if its resistivity is 1.7 x 10^-8 ohm-m.",
+      "student_answer": "R = rho * L / A = (1.7 x 10^-8 * 2) / (1.0 x 10^-6) = 0.034 ohm.",
+      "demo_steps": [
+        {
+          "step_id": "formula",
+          "description": "R = rho * L / A.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct formula."
+        },
+        {
+          "step_id": "sub",
+          "description": "Substitute given SI values.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct substitution."
+        },
+        {
+          "step_id": "answer",
+          "description": "0.034 ohm with SI unit.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct answer and unit."
+        }
+      ]
+    },
+    {
+      "question_number": "9",
+      "section": "C",
+      "topic": "Magnetic Effects of Electric Current",
+      "question_format": "vsa",
+      "max_marks": 2.0,
+      "human_evaluator_marks": 1.0,
+      "prompt_text": "State two properties of magnetic field lines around a bar magnet.",
+      "student_answer": "Outside a magnet, magnetic field lines emerge from the north pole and merge at the south pole.",
+      "demo_steps": [
+        {
+          "step_id": "prop_1",
+          "description": "Emerge from north and merge at south outside the magnet.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "First property correct."
+        },
+        {
+          "step_id": "prop_2",
+          "description": "Second property (e.g., closed curves / never intersect).",
+          "max_marks": 1.0,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "skipped_subpart",
+          "rationale": "Second property not written."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0.0",
+  "board": "CBSE",
+  "grade": 10,
+  "subject": "Science",
+  "subject_code": "086",
+  "standard_theory_max_marks": 80,
+  "internal_assessment_marks": 20,
+  "marking_increment": 0.5,
+  "rounding_policy": {
+    "method": "half_up",
+    "description": "Fractional grand totals ending in 0.5 round up to the next whole integer (e.g., 66.5 -> 67, 16.5 -> 17)."
+  },
+  "sections": {
+    "A": {
+      "discipline": "Biology",
+      "description": "Objective MCQs, assertion-reason, diagram labeling, and short/long answers."
+    },
+    "B": {
+      "discipline": "Chemistry",
+      "description": "Balanced chemical equations, reaction conditions, observations, and reasoning."
+    },
+    "C": {
+      "discipline": "Physics",
+      "description": "Formulas, numericals, SI units, ray diagrams, and circuit/graph analysis."
+    }
+  },
+  "core_principles": {
+    "error_carried_over": {
+      "enabled": true,
+      "rule": "Penalize only the first arithmetic or balancing slip; award full step marks to downstream steps that follow logically from the intermediate value."
+    },
+    "alternative_methods": {
+      "enabled": true,
+      "rule": "Any mathematically or scientifically valid method not printed verbatim in the marking scheme earns full credit."
+    },
+    "no_blanket_zero": {
+      "enabled": true,
+      "rule": "Evaluate every discrete value point independently; award 0.0 only when a step is blank or completely incorrect."
+    },
+    "diagram_split": {
+      "standard_total": 1.5,
+      "outline_marks": 0.5,
+      "labels_and_arrows_marks": 1.0,
+      "rule": "Award 0.5 for a neat, structurally correct outline and up to 1.0 for accurate labels and directional arrows (e.g., light rays, current flow)."
+    },
+    "mandatory_keywords": {
+      "enabled": true,
+      "rule": "Do not grant full keyword credit when a required technical term is omitted; tag with error_bucket='missing_keyword'."
+    }
+  },
+  "ahe_oversight_thresholds": {
+    "high_score_percentage": 90.0,
+    "borderline_percentage": 33.0,
+    "human_variance_threshold_marks": 0.5,
+    "trigger_on_unassessed_question": true,
+    "trigger_on_cover_grid_mismatch": true
+  },
+  "error_buckets": [
+    "missing_keyword",
+    "missing_step_or_unit",
+    "incomplete_diagram",
+    "concept_or_graph_error",
+    "skipped_subpart",
+    "language_accuracy_slab"
+  ],
+  "future_subject_extensions": {
+    "Mathematics": {
+      "notes": "Reuse 0.5-mark formula/substitution/E.C.O. rules; add theorem-proof and construction step templates."
+    },
+    "Social Science": {
+      "notes": "1 distinct bulleted factual point per mark; add map-pointing 0.5-mark location rules."
+    },
+    "English": {
+      "notes": "Apply format + content + expression/accuracy error slabs for writing tasks (1-2 minor errors = 0 deduction; 3-4 = -0.5; 5+ = -1.0)."
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "suite": "boardlens_cbse10_golden_v1",
+  "description": "Deterministic golden evaluation cases covering CBSE marking rules, AHE oversight, v1 multimodal OCR stitching/HITL, and PII redaction.",
+  "rounding_cases": [
+    { "id": "round_66_5", "raw": 66.5, "expected": 67 },
+    { "id": "round_16_5", "raw": 16.5, "expected": 17 },
+    { "id": "round_17_5", "raw": 17.5, "expected": 18 },
+    { "id": "round_0_5", "raw": 0.5, "expected": 1 },
+    { "id": "round_72_0", "raw": 72.0, "expected": 72 },
+    { "id": "round_79_5", "raw": 79.5, "expected": 80 }
+  ],
+  "bias_cases": [
+    { "id": "aligned_exact", "audited": 2.5, "human": 2.5, "expected_flag": "aligned" },
+    { "id": "strict_diagram", "audited": 1.5, "human": 0.0, "expected_flag": "strict_bias" },
+    { "id": "lenient_keyword", "audited": 1.5, "human": 2.0, "expected_flag": "lenient_bias" },
+    { "id": "unassessed", "audited": 1.0, "human": null, "expected_flag": "unassessed_by_human" }
+  ],
+  "ahe_threshold_cases": [
+    { "id": "high_score_90", "awarded": 18.0, "max": 20.0, "expect_triggered": true, "expect_substring": "90%" },
+    { "id": "mid_score_80", "awarded": 16.0, "max": 20.0, "expect_triggered": false, "expect_substring": "" },
+    { "id": "borderline_33", "awarded": 6.5, "max": 20.0, "expect_triggered": true, "expect_substring": "33%" }
+  ],
+  "page_range_cases": [
+    { "id": "all_pages", "spec": "", "total": 5, "expected": [1, 2, 3, 4, 5] },
+    { "id": "subset_and_single", "spec": "1-3, 6, 8-9", "total": 10, "expected": [1, 2, 3, 6, 8, 9] },
+    { "id": "dedup_overlap", "spec": "2-4,3-5", "total": 6, "expected": [2, 3, 4, 5] }
+  ],
+  "pii_cases": [
+    {
+      "id": "student_roll_email_phone",
+      "input": "Student Name: Sample Learner, Roll No: 12345678, School: Example Academy, parent@example.org, +91 98765 43210",
+      "must_not_contain": ["Sample Learner", "12345678", "Example Academy", "parent@example.org", "98765 43210"]
+    },
+    {
+      "id": "preserve_science_constants",
+      "input": "Speed of light c = 300000000 m/s, Avogadro = 6.02214076, R = 0.034 ohm on 2026-12-17.",
+      "must_contain": ["300000000", "6.02214076", "0.034", "2026-12-17"]
+    }
+  ]
+}

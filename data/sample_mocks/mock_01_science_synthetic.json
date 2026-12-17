@@ -1,0 +1,443 @@
+{
+  "paper_id": "mock_01_science_synth",
+  "mode": "home_mock",
+  "subject": "Science",
+  "school_alias": "Demo Public School",
+  "student_alias": "student_demo_01",
+  "max_total": 20.0,
+  "note": "100% synthetic original mock sample paper created for local demonstration and automated testing.",
+  "questions": [
+    {
+      "question_number": "1",
+      "section": "A",
+      "topic": "Life Processes",
+      "question_format": "mcq",
+      "max_marks": 1.0,
+      "prompt_text": "Which cell organelle is the primary site of aerobic respiration releasing ATP in eukaryotic cells?",
+      "expected_value_points": ["Mitochondria"],
+      "mandatory_keywords": ["mitochondria"],
+      "student_answer": "(b) Mitochondria",
+      "demo_steps": [
+        {
+          "step_id": "choice",
+          "description": "Select correct organelle (Mitochondria).",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct MCQ option and term stated."
+        }
+      ]
+    },
+    {
+      "question_number": "2",
+      "section": "A",
+      "topic": "Life Processes",
+      "question_format": "diagram",
+      "max_marks": 2.0,
+      "prompt_text": "Draw a neat labeled diagram of an open stomatal pore (showing guard cells, stomatal pore, and chloroplast) and state one function of stomata.",
+      "expected_value_points": [
+        "Neat open stomatal pore outline (0.5)",
+        "Labels: guard cells, stomatal pore, chloroplast (1.0)",
+        "One function: transpiration or gaseous exchange (0.5)"
+      ],
+      "mandatory_keywords": ["guard cells", "stomatal pore", "chloroplast"],
+      "student_answer": "Diagram drawn showing bean-shaped guard cells and central pore (chloroplast label omitted). Function: Stomata help in transpiration.",
+      "demo_steps": [
+        {
+          "step_id": "outline",
+          "description": "Neat outline of bean-shaped guard cells and open pore.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct structural outline drawn."
+        },
+        {
+          "step_id": "labels_primary",
+          "description": "Labels for guard cells and stomatal pore.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Guard cells and stomatal pore are clearly labeled."
+        },
+        {
+          "step_id": "label_chloroplast",
+          "description": "Label chloroplast inside guard cells.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "incomplete_diagram",
+          "missing_keywords": ["chloroplast"],
+          "rationale": "Chloroplast dots/label omitted from the diagram."
+        },
+        {
+          "step_id": "function",
+          "description": "State one valid function (transpiration or gas exchange).",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Transpiration correctly stated."
+        }
+      ]
+    },
+    {
+      "question_number": "3",
+      "section": "A",
+      "topic": "Control and Coordination",
+      "question_format": "sa",
+      "max_marks": 2.0,
+      "prompt_text": "Define reflex action and write the ordered pathway of a simple spinal reflex arc.",
+      "expected_value_points": [
+        "Sudden, involuntary response to a stimulus (0.5)",
+        "Receptor -> Sensory neuron (0.5)",
+        "Spinal cord / relay neuron (0.5)",
+        "Motor neuron -> Effector (0.5)"
+      ],
+      "mandatory_keywords": ["involuntary", "spinal cord"],
+      "student_answer": "A reflex action is a quick response to a stimulus. Pathway: Receptor -> Sensory neuron -> Motor neuron -> Effector.",
+      "demo_steps": [
+        {
+          "step_id": "definition",
+          "description": "State sudden, involuntary, automatic response.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_keyword",
+          "missing_keywords": ["involuntary"],
+          "rationale": "Wrote 'quick response' but omitted mandatory term 'involuntary'."
+        },
+        {
+          "step_id": "afferent",
+          "description": "Receptor to sensory neuron.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct initial pathway."
+        },
+        {
+          "step_id": "cns",
+          "description": "Processing via spinal cord / relay neuron.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_keyword",
+          "missing_keywords": ["spinal cord"],
+          "rationale": "Skipped the spinal cord (relay neuron) step."
+        },
+        {
+          "step_id": "efferent",
+          "description": "Motor neuron to effector.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct output pathway."
+        }
+      ]
+    },
+    {
+      "question_number": "4",
+      "section": "B",
+      "topic": "Chemical Reactions",
+      "question_format": "assertion_reason",
+      "max_marks": 1.0,
+      "prompt_text": "Assertion (A): Rusting of iron is a redox process. Reason (R): Iron undergoes oxidation in the presence of oxygen and moisture while oxygen is reduced.",
+      "expected_value_points": ["(A) Both A and R are true, and R correctly explains A."],
+      "mandatory_keywords": [],
+      "student_answer": "(A) Both A and R are true, and R is the correct explanation of A.",
+      "demo_steps": [
+        {
+          "step_id": "choice",
+          "description": "Select option (A).",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct assertion-reason choice."
+        }
+      ]
+    },
+    {
+      "question_number": "5",
+      "section": "B",
+      "topic": "Chemical Reactions",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "prompt_text": "Write the balanced equation for thermal decomposition of calcium carbonate, identify the reaction type, and state the observation when the evolved gas passes through fresh lime water.",
+      "expected_value_points": [
+        "CaCO3 -> CaO + CO2 (with heat) (1.0)",
+        "Thermal decomposition (endothermic) (1.0)",
+        "Lime water turns milky due to insoluble CaCO3 (1.0)"
+      ],
+      "mandatory_keywords": ["thermal decomposition", "milky"],
+      "student_answer": "CaCO3 --(heat)--> CaO + CO2. It is a thermal decomposition (endothermic) reaction. Fresh lime water turns milky due to formation of white precipitate CaCO3.",
+      "demo_steps": [
+        {
+          "step_id": "equation",
+          "description": "Balanced equation CaCO3 -> CaO + CO2 with heat.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct and balanced equation."
+        },
+        {
+          "step_id": "type",
+          "description": "Identify thermal decomposition / endothermic.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correctly named."
+        },
+        {
+          "step_id": "observation",
+          "description": "Lime water turns milky due to CaCO3.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Accurate observation with cause."
+        }
+      ]
+    },
+    {
+      "question_number": "6",
+      "section": "B",
+      "topic": "Acids Bases and Salts",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "prompt_text": "(a) State the chemical nature of aqueous baking soda (NaHCO3) and its effect on red litmus. (b) Write the balanced equation for heating baking soda during cooking. (c) Mention one use of baking soda.",
+      "expected_value_points": [
+        "Mildly basic; turns red litmus blue (1.0)",
+        "2 NaHCO3 -> Na2CO3 + H2O + CO2 (1.0)",
+        "One valid use (e.g., antacid, fire extinguisher, baking) (1.0)"
+      ],
+      "mandatory_keywords": ["basic", "blue"],
+      "student_answer": "(a) It is a mild base and turns red litmus blue. (b) NaHCO3 --(heat)--> Na2CO3 + H2O + CO2. (c) Used in antacids to neutralize excess stomach acid.",
+      "demo_steps": [
+        {
+          "step_id": "nature_litmus",
+          "description": "Mildly basic and turns red litmus blue.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Both nature and litmus change are accurate."
+        },
+        {
+          "step_id": "skeletal_eq",
+          "description": "Correct reactant and products Na2CO3, H2O, CO2.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct chemical formulas."
+        },
+        {
+          "step_id": "balancing",
+          "description": "Balanced stoichiometric coefficient (2 NaHCO3).",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_step_or_unit",
+          "rationale": "Missing coefficient '2' before NaHCO3; deduct 0.5 for balancing."
+        },
+        {
+          "step_id": "use",
+          "description": "One valid household/medical use.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Antacid is a valid NCERT use."
+        }
+      ]
+    },
+    {
+      "question_number": "7",
+      "section": "C",
+      "topic": "Electricity",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "prompt_text": "Two resistors of 4 ohm and 6 ohm are connected in parallel across a 12 V battery. Calculate (a) the equivalent resistance and (b) the total current drawn from the battery.",
+      "expected_value_points": [
+        "Formula 1/Rp = 1/R1 + 1/R2 (0.5)",
+        "Substitution 1/4 + 1/6 = 5/12 (0.5)",
+        "Rp = 2.4 ohm (0.5)",
+        "Ohm's law I = V / Rp (0.5)",
+        "Substitution into Ohm's law (0.5)",
+        "Final current with SI unit A (0.5)"
+      ],
+      "mandatory_keywords": [],
+      "student_answer": "(a) 1/Rp = 1/R1 + 1/R2 = 1/4 + 1/6 = 5/12, so Rp = 2.0 ohm. (b) I = V / Rp = 12 / 2.0 = 6.0 A.",
+      "demo_eco": {
+        "first_error_step_id": "rp_value",
+        "downstream_logically_correct_step_ids": ["i_sub", "i_value"]
+      },
+      "demo_steps": [
+        {
+          "step_id": "rp_formula",
+          "description": "Parallel resistance formula 1/Rp = 1/R1 + 1/R2.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct formula."
+        },
+        {
+          "step_id": "rp_sub",
+          "description": "Substitute 1/4 + 1/6 = 5/12.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct fraction sum."
+        },
+        {
+          "step_id": "rp_value",
+          "description": "Invert 5/12 to obtain Rp = 2.4 ohm.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_step_or_unit",
+          "rationale": "Arithmetic slip: 12/5 = 2.4 ohm, not 2.0 ohm."
+        },
+        {
+          "step_id": "i_formula",
+          "description": "State Ohm's law I = V / Rp.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct formula."
+        },
+        {
+          "step_id": "i_sub",
+          "description": "Substitute V and Rp.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "concept_or_graph_error",
+          "rationale": "Substituted intermediate Rp = 2.0 ohm from part (a)."
+        },
+        {
+          "step_id": "i_value",
+          "description": "Compute current with SI unit A.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "concept_or_graph_error",
+          "rationale": "Computed 12/2.0 = 6.0 A from intermediate Rp."
+        }
+      ]
+    },
+    {
+      "question_number": "8",
+      "section": "C",
+      "topic": "Electricity",
+      "question_format": "sa",
+      "max_marks": 3.0,
+      "prompt_text": "An electric lamp operates at 220 V and draws 0.5 A of current. Find its power and the electrical energy consumed in 2 hours (in kWh).",
+      "expected_value_points": [
+        "Power formula (P = VI) and working (1.5)",
+        "Energy formula E = P * t with kW conversion (1.0)",
+        "Final numerical value with unit kWh (0.5)"
+      ],
+      "accepted_alternative_methods": ["Compute R = V/I first, then P = I^2 * R or V^2 / R."],
+      "mandatory_keywords": [],
+      "student_answer": "R = V/I = 220/0.5 = 440 ohm. P = I^2 * R = (0.5)^2 * 440 = 110 W = 0.11 kW. E = P * t = 0.11 * 2 = 0.22.",
+      "demo_steps": [
+        {
+          "step_id": "power_alt",
+          "description": "Compute power correctly (110 W).",
+          "max_marks": 1.5,
+          "awarded_marks": 1.5,
+          "is_correct": true,
+          "alternative_method_used": true,
+          "error_bucket": "none",
+          "rationale": "Valid alternative method via R = V/I and P = I^2*R earns full credit."
+        },
+        {
+          "step_id": "energy_work",
+          "description": "Convert 110 W to 0.11 kW and multiply by 2 h = 0.22.",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct conversion and arithmetic."
+        },
+        {
+          "step_id": "energy_unit",
+          "description": "Include commercial unit kWh.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "missing_step_or_unit",
+          "rationale": "Omitted unit 'kWh' on the final answer."
+        }
+      ]
+    },
+    {
+      "question_number": "9",
+      "section": "C",
+      "topic": "Light Reflection and Refraction",
+      "question_format": "mcq",
+      "max_marks": 1.0,
+      "prompt_text": "What is the SI unit of the power of a lens?",
+      "expected_value_points": ["Dioptre (D)"],
+      "mandatory_keywords": ["dioptre"],
+      "student_answer": "(c) Dioptre (D)",
+      "demo_steps": [
+        {
+          "step_id": "choice",
+          "description": "Select Dioptre (D).",
+          "max_marks": 1.0,
+          "awarded_marks": 1.0,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "Correct SI unit."
+        }
+      ]
+    },
+    {
+      "question_number": "10",
+      "section": "A",
+      "topic": "Life Processes",
+      "question_format": "vsa",
+      "max_marks": 1.0,
+      "prompt_text": "State two roles of bile juice in human digestion.",
+      "expected_value_points": [
+        "Emulsifies large fat globules (0.5)",
+        "Makes acidic food from the stomach alkaline for pancreatic enzymes (0.5)"
+      ],
+      "mandatory_keywords": ["emulsification", "alkaline"],
+      "student_answer": "Bile juice emulsifies large fat globules into smaller droplets.",
+      "demo_steps": [
+        {
+          "step_id": "role_1",
+          "description": "Emulsification of fats.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.5,
+          "is_correct": true,
+          "error_bucket": "none",
+          "rationale": "First role clearly stated."
+        },
+        {
+          "step_id": "role_2",
+          "description": "Makes acidic chyme alkaline for pancreatic enzymes.",
+          "max_marks": 0.5,
+          "awarded_marks": 0.0,
+          "is_correct": false,
+          "error_bucket": "skipped_subpart",
+          "missing_keywords": ["alkaline"],
+          "rationale": "Second role omitted."
+        }
+      ]
+    }
+  ]
+}
