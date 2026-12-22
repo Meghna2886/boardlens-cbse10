@@ -14,6 +14,11 @@ from pydantic import ValidationError
 from boardlens_agent.observability import trace_intent_and_outcome
 from boardlens_agent.schemas import BiasFlag, EvaluationMode, MockPaperReport, QuestionEvaluation, ValuePointScore
 
+try:
+  from google.adk.tools.tool_context import ToolContext
+except ImportError:  # pragma: no cover - optional when ADK is not installed
+  ToolContext = Any  # type: ignore[misc,assignment]
+
 
 def cbse_round_total(raw_total: float) -> int:
   """Rounds a CBSE final paper total using half-up semantics (e.g., 66.5 -> 67).
@@ -239,6 +244,7 @@ def audit_cover_grid_and_totals(
     expected_question_numbers: list[str] | None = None,
     cover_grid_section_totals: dict[str, float] | None = None,
     cover_grid_grand_total: float | None = None,
+    tool_context: ToolContext | None = None,
 ) -> dict[str, Any]:
   """Runs the Assistant Head Examiner (AHE) audit over all scored questions.
 
@@ -399,6 +405,9 @@ def audit_cover_grid_and_totals(
         error_bucket_marks_lost=error_buckets,
         evaluations=parsed,
     )
+    report_dict = report.model_dump(mode="json")
+    if tool_context is not None and hasattr(tool_context, "state"):
+      tool_context.state["latest_audited_report"] = report_dict
     outcome["rounded_total"] = rounded_total
     outcome["ahe_triggered"] = report.ahe_audit_triggered
-    return {"status": "ok", "report": report.model_dump(mode="json")}
+    return {"status": "ok", "report": report_dict}

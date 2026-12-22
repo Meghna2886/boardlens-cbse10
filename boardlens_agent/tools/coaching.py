@@ -54,8 +54,41 @@ def _get_store(db_path: str | Path | None = None) -> MockHistoryStore:
   return MockHistoryStore(db_path or get_settings().history_db_path)
 
 
+def _resolve_report(
+    report: dict[str, Any] | None,
+    tool_context: ToolContext | None,
+) -> tuple[MockPaperReport | None, str | None]:
+  """Validates `report` or falls back to `tool_context.state['latest_audited_report']`.
+
+  Returns `(parsed_report, error_message)` without ever raising an unhandled
+  `ValidationError` so downstream ADK tools always return guided error dicts.
+  """
+  primary_error: str | None = None
+  if report:
+    try:
+      return (MockPaperReport.model_validate(report), None)
+    except ValidationError as exc:
+      primary_error = str(exc)
+
+  state = getattr(tool_context, "state", None)
+  if state is not None and hasattr(state, "get"):
+    cached = state.get("latest_audited_report")
+    if cached:
+      try:
+        return (MockPaperReport.model_validate(cached), None)
+      except ValidationError as exc:
+        if primary_error is None:
+          primary_error = str(exc)
+
+  return (
+      None,
+      primary_error
+      or "No validated MockPaperReport provided and none found in session state.",
+  )
+
+
 def persist_mock_attempt(
-    report: dict[str, Any],
+    report: dict[str, Any] | None = None,
     tool_context: ToolContext | None = None,
     db_path: str | Path | None = None,
     require_confirmation: bool = True,
@@ -65,21 +98,24 @@ def persist_mock_attempt(
   Kept separate from `save_mock_attempt_with_confirmation` so the LLM tool
   cannot pass `require_confirmation=False` or override the SQLite file path.
   """
+  paper_attr = (
+      report.get("paper_id", "unknown") if isinstance(report, dict) else "state"
+  )
   with trace_intent_and_outcome(
       "save_mock_attempt_with_confirmation",
       "Persist approved mock-paper report and trigger async memory update",
-      attributes={"paper_id": report.get("paper_id", "unknown")},
+      attributes={"paper_id": paper_attr},
   ) as outcome:
-    try:
-      parsed = MockPaperReport.model_validate(report)
-    except ValidationError as exc:
+    parsed, err_msg = _resolve_report(report, tool_context)
+    if parsed is None:
       outcome["status"] = "error"
       return {
           "status": "error",
           "error_code": "INVALID_REPORT",
-          "message": str(exc),
+          "message": err_msg or "Invalid MockPaperReport payload.",
           "recovery_hint": (
-              "Generate the report via audit_cover_grid_and_totals before saving."
+              "Run audit_cover_grid_and_totals first, then pass its exact "
+              "unmodified report object (or omit report to read from session state)."
           ),
       }
 
@@ -140,7 +176,7 @@ def persist_mock_attempt(
 
 
 def save_mock_attempt_with_confirmation(
-    report: dict[str, Any],
+    report: dict[str, Any] | None = None,
     tool_context: ToolContext | None = None,
 ) -> dict[str, Any]:
   """Saves a finalized mock report to SQLite only after parent HITL approval.
@@ -149,7 +185,9 @@ def save_mock_attempt_with_confirmation(
   mark-loss patterns update without blocking the parent's coaching summary.
 
   Args:
-    report: Validated `MockPaperReport` dictionary.
+    report: Optional validated `MockPaperReport` dictionary. If omitted, reads
+      the authoritative report stored in session state by
+      `audit_cover_grid_and_totals`.
     tool_context: ADK `ToolContext` injected by the runtime (not provided by
       the model) exposing `request_confirmation` and `tool_confirmation`.
 
@@ -203,8 +241,9 @@ def get_cross_mock_coaching_trends(
 
 
 def generate_parent_coaching_brief(
-    report: dict[str, Any],
+    report: dict[str, Any] | None = None,
     trends: dict[str, Any] | None = None,
+    tool_context: ToolContext | None = None,
 ) -> dict[str, Any]:
   """Builds a concise, encouraging Markdown coaching brief for a parent.
 
@@ -213,19 +252,37 @@ def generate_parent_coaching_brief(
   bias in `teacher_audit` mode, and renders a 10-minute conversation script.
 
   Args:
-    report: Validated `MockPaperReport` dictionary.
+    report: Optional validated `MockPaperReport` dictionary. If omitted, reads
+      the authoritative report stored in session state by
+      `audit_cover_grid_and_totals`.
     trends: Optional trends dict returned by `get_cross_mock_coaching_trends`.
+    tool_context: ADK `ToolContext` injected by the runtime (not provided by
+      the model).
 
   Returns:
     Dictionary containing `markdown_brief`, `quick_win_marks`, and
-    `top_actions`.
+    `top_actions` (or a guided error dict if no valid report is available).
   """
+  paper_attr = (
+      report.get("paper_id", "unknown") if isinstance(report, dict) else "state"
+  )
   with trace_intent_and_outcome(
       "generate_parent_coaching_brief",
       "Format parent-friendly coaching brief and quick-win marks summary",
-      attributes={"paper_id": report.get("paper_id", "unknown")},
+      attributes={"paper_id": paper_attr},
   ) as outcome:
-    parsed = MockPaperReport.model_validate(report)
+    parsed, err_msg = _resolve_report(report, tool_context)
+    if parsed is None:
+      outcome["status"] = "error"
+      return {
+          "status": "error",
+          "error_code": "INVALID_REPORT",
+          "message": err_msg or "Invalid MockPaperReport payload.",
+          "recovery_hint": (
+              "Run audit_cover_grid_and_totals first, then pass its exact "
+              "unmodified report object (or omit report to read from session state)."
+          ),
+      }
     quick_win_buckets = (
         "missing_keyword",
         "missing_step_or_unit",

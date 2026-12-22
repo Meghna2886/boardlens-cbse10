@@ -148,6 +148,13 @@ class ExtractedAnswer(BaseModel):
     return _assert_half_mark(value, "evaluator_red_ink_marks")
 
 
+class SectionCoverTotal(BaseModel):
+  """Single section-total entry transcribed from an answer-book cover grid."""
+
+  section: str = Field(description="Section label such as 'A', 'B', or 'C'.")
+  marks: float = Field(description="Section total printed on the cover grid.")
+
+
 class CoverPageMetadata(BaseModel):
   """Optional cover-page totals (all personal identifiers are redacted)."""
 
@@ -157,14 +164,31 @@ class CoverPageMetadata(BaseModel):
   )
   subject: str = Field(default="Science")
   paper_id: str = Field(default="mock_01")
-  cover_grid_section_totals: dict[str, float] = Field(
-      default_factory=dict,
-      description="Optional section totals printed on the cover grid.",
+  cover_grid_section_totals: list[SectionCoverTotal] = Field(
+      default_factory=list,
+      description=(
+          "Optional section totals printed on the cover grid, represented as "
+          "SectionCoverTotal items."
+      ),
   )
   cover_grid_grand_total: float | None = Field(
       default=None,
       description="Optional grand total transcribed on the cover grid.",
   )
+
+  @field_validator("cover_grid_section_totals", mode="before")
+  @classmethod
+  def _coerce_section_totals(cls, value: object) -> object:
+    if isinstance(value, dict):
+      return [
+          {"section": str(sec), "marks": float(marks)}
+          for sec, marks in value.items()
+      ]
+    return value
+
+  def section_totals_dict(self) -> dict[str, float]:
+    """Returns cover-grid section totals as a `{section: marks}` mapping."""
+    return {entry.section: entry.marks for entry in self.cover_grid_section_totals}
 
 
 class ExtractedAnswerSheet(BaseModel):

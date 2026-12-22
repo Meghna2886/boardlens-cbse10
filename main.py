@@ -189,8 +189,23 @@ def run_ocr_only(args: argparse.Namespace) -> int:
   return 0 if result["status"] == "ok" else 1
 
 
-async def run_live_agent(prompt: str, user_id: str, session_id: str) -> int:
-  """Executes the Google ADK `app` with persistent SQLite session storage."""
+async def run_live_agent(
+    prompt: str | None,
+    user_id: str,
+    session_id: str,
+    *,
+    auto_approve_hitl: bool = False,
+    resume_invocation_id: str | None = None,
+    confirm_call_id: str | None = None,
+    confirm_approved: bool = True,
+) -> int:
+  """Executes the Google ADK `app` with persistent SQLite session storage.
+
+  Surfaces resumable HITL confirmation checkpoints (`adk_request_confirmation`)
+  clearly on stdout and supports interactive approval, explicit CLI resumption
+  (`--resume-invocation` + `--confirm-call-id`), or opt-in `--auto-approve-hitl`
+  for scripted local runs.
+  """
   try:
     from google.adk.runners import Runner  # pylint: disable=import-outside-toplevel
     from google.adk.sessions import DatabaseSessionService  # pylint: disable=import-outside-toplevel
@@ -228,16 +243,104 @@ async def run_live_agent(prompt: str, user_id: str, session_id: str) -> int:
     )
 
   runner = Runner(app=app, session_service=session_service)
-  content = types.Content(role="user", parts=[types.Part.from_text(text=prompt)])
 
-  async for event in runner.run_async(
-      user_id=user_id, session_id=session_id, new_message=content
-  ):
-    if event.content and event.content.parts:
-      for part in event.content.parts:
-        text = getattr(part, "text", None)
-        if text:
-          print(text)
+  if resume_invocation_id and confirm_call_id:
+    next_invocation_id: str | None = resume_invocation_id
+    next_message: Any = types.Content(
+        role="user",
+        parts=[
+            types.Part(
+                function_response=types.FunctionResponse(
+                    id=confirm_call_id,
+                    name="adk_request_confirmation",
+                    response={"confirmed": confirm_approved},
+                )
+            )
+        ],
+    )
+  else:
+    next_invocation_id = None
+    next_message = types.Content(
+        role="user", parts=[types.Part.from_text(text=prompt or "")]
+    )
+
+  max_hitl_hops = 6
+  for _ in range(max_hitl_hops):
+    pending_confirmations: list[dict[str, Any]] = []
+    async for event in runner.run_async(
+        user_id=user_id,
+        session_id=session_id,
+        invocation_id=next_invocation_id,
+        new_message=next_message,
+    ):
+      if event.content and event.content.parts:
+        for part in event.content.parts:
+          text = getattr(part, "text", None)
+          if text:
+            print(text, flush=True)
+          fc = getattr(part, "function_call", None)
+          if fc and fc.name == "adk_request_confirmation":
+            args = fc.args or {}
+            orig = args.get("originalFunctionCall") or {}
+            conf = args.get("toolConfirmation") or {}
+            pending_confirmations.append({
+                "invocation_id": event.invocation_id,
+                "call_id": fc.id,
+                "tool_name": orig.get("name", "unknown"),
+                "hint": conf.get("hint", ""),
+                "payload": conf.get("payload"),
+            })
+
+    if not pending_confirmations:
+      return 0
+
+    req = pending_confirmations[-1]
+    print("\n" + "=" * 72, flush=True)
+    print(f"[HITL Confirmation Requested] Tool: {req['tool_name']}", flush=True)
+    print(f"Hint: {req['hint']}", flush=True)
+    if req["payload"] is not None:
+      print(
+          "Payload:",
+          json.dumps(req["payload"], indent=2, ensure_ascii=False),
+          flush=True,
+      )
+    print(f"Session ID: {session_id} | Invocation ID: {req['invocation_id']}", flush=True)
+    print("=" * 72, flush=True)
+
+    decision: bool | None = None
+    if auto_approve_hitl:
+      print("[HITL] Auto-approving checkpoint (--auto-approve-hitl).", flush=True)
+      decision = True
+    elif sys.stdin.isatty():
+      ans = input("Approve this HITL checkpoint? [y/N]: ").strip().lower()
+      decision = ans in {"y", "yes"}
+    else:
+      print(
+          "Paused awaiting parent confirmation. Resume with:\n"
+          f"  python3 main.py --user-id {user_id} --session-id {session_id} "
+          f"--resume-invocation {req['invocation_id']} "
+          f"--confirm-call-id {req['call_id']} --approve",
+          flush=True,
+      )
+      return 0
+
+    next_invocation_id = req["invocation_id"]
+    resp_payload: dict[str, Any] = {"confirmed": decision}
+    if req["payload"] is not None:
+      resp_payload["payload"] = req["payload"]
+    next_message = types.Content(
+        role="user",
+        parts=[
+            types.Part(
+                function_response=types.FunctionResponse(
+                    id=req["call_id"],
+                    name="adk_request_confirmation",
+                    response=resp_payload,
+                )
+            )
+        ],
+    )
+
   return 0
 
 
@@ -284,6 +387,34 @@ def build_parser() -> argparse.ArgumentParser:
       default=None,
       help="Single prompt to run through the live Google ADK agent.",
   )
+  parser.add_argument(
+      "--auto-approve-hitl",
+      action="store_true",
+      help=(
+          "Opt-in flag to automatically approve ADK HITL confirmation gates "
+          "during non-interactive local runs (default: pause for approval)."
+      ),
+  )
+  parser.add_argument(
+      "--resume-invocation",
+      default=None,
+      help="Resume a paused ADK HITL invocation by invocation_id.",
+  )
+  parser.add_argument(
+      "--confirm-call-id",
+      default=None,
+      help="ADK adk_request_confirmation function_call id to answer.",
+  )
+  parser.add_argument(
+      "--approve",
+      action="store_true",
+      help="Approve when resuming via --resume-invocation (default unless --reject).",
+  )
+  parser.add_argument(
+      "--reject",
+      action="store_true",
+      help="Reject (instead of approve) when resuming via --resume-invocation.",
+  )
   parser.add_argument("--user-id", default="parent_demo")
   parser.add_argument("--session-id", default="session_demo_01")
   parser.add_argument(
@@ -307,9 +438,17 @@ def main(argv: list[str] | None = None) -> int:
   if args.ocr_only:
     return run_ocr_only(args)
 
-  if args.prompt:
+  if args.prompt or (args.resume_invocation and args.confirm_call_id):
     return asyncio.run(
-        run_live_agent(args.prompt, args.user_id, args.session_id)
+        run_live_agent(
+            args.prompt,
+            args.user_id,
+            args.session_id,
+            auto_approve_hitl=args.auto_approve_hitl,
+            resume_invocation_id=args.resume_invocation,
+            confirm_call_id=args.confirm_call_id,
+            confirm_approved=not args.reject,
+        )
     )
 
   parser.print_help()

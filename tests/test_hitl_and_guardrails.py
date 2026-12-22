@@ -16,6 +16,7 @@ from boardlens_agent.callbacks import (
 from boardlens_agent.observability import configure_logging
 from boardlens_agent.tools.coaching import (
     fetch_cross_mock_trends,
+    generate_parent_coaching_brief,
     persist_mock_attempt,
     save_mock_attempt_with_confirmation,
 )
@@ -30,6 +31,7 @@ from boardlens_agent.tools.ocr_intake import review_low_confidence_ocr
 class _FakeToolContext:
   tool_confirmation: SimpleNamespace | None = None
   requests: list[tuple[str, dict]] = field(default_factory=list)
+  state: dict = field(default_factory=dict)
 
   def request_confirmation(self, hint: str, payload: dict) -> None:
     self.requests.append((hint, payload))
@@ -155,7 +157,44 @@ class HitlAndGuardrailTests(unittest.TestCase):
     clean_part = SimpleNamespace(text="Great work! Score: 2.5 / 3 and 1.50 / 2.")
     clean_resp = SimpleNamespace(content=SimpleNamespace(parts=[clean_part]))
     guardrail_after_model_callback(ctx, clean_resp)
-    self.assertNotIn("Guardrail Note", clean_part.text)
+    self.assertNotIn("Guardrail Note", clean_resp.content.parts[0].text)
+
+  def test_generate_brief_guided_error_and_state_fallback(self) -> None:
+    bad = generate_parent_coaching_brief({"invalid": True})
+    self.assertEqual(bad["status"], "error")
+    self.assertEqual(bad["error_code"], "INVALID_REPORT")
+
+    ctx = _FakeToolContext(tool_confirmation=SimpleNamespace(confirmed=True))
+    ev = validate_and_score_question(
+        "1",
+        2.0,
+        [{
+            "step_id": "s",
+            "description": "d",
+            "max_marks": 2.0,
+            "awarded_marks": 1.5,
+            "is_correct": False,
+            "error_bucket": "missing_keyword",
+        }],
+        section="A",
+        topic="Optics",
+    )["evaluation"]
+    audit_res = audit_cover_grid_and_totals(
+        "student_demo_01", "Science", "m_state", "home_mock", [ev], tool_context=ctx
+    )
+    self.assertEqual(audit_res["status"], "ok")
+    self.assertIn("latest_audited_report", ctx.state)
+
+    # Even if an LLM drops fields or omits report, state fallback recovers cleanly.
+    brief = generate_parent_coaching_brief(report=None, tool_context=ctx)
+    self.assertEqual(brief["status"], "ok")
+    self.assertIn("m_state", brief["markdown_brief"])
+
+    with tempfile.TemporaryDirectory() as tmp:
+      saved = persist_mock_attempt(
+          report=None, tool_context=ctx, db_path=Path(tmp) / "state.db"
+      )
+      self.assertEqual(saved["status"], "saved")
 
 
 if __name__ == "__main__":

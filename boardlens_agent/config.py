@@ -24,10 +24,10 @@ PLACEHOLDER_VALUES = frozenset({
 class Settings:
   """Immutable application settings resolved from environment variables."""
 
-  fast_model: str = "gemini-2.5-flash"
-  reasoning_model: str = "gemini-2.5-pro"
-  ocr_model: str = "gemini-2.5-flash"
-  ocr_fallback_model: str = "gemini-2.5-pro"
+  fast_model: str = "gemini-3.5-flash-lite"
+  reasoning_model: str = "gemini-3.8-flash"
+  ocr_model: str = "gemini-3.5-flash-lite"
+  ocr_fallback_model: str = "gemini-3.8-flash"
 
   use_vertexai: bool = False
   gcp_project: str = ""
@@ -65,13 +65,13 @@ def get_settings() -> Settings:
     pass
 
   return Settings(
-      fast_model=os.environ.get("BOARDLENS_FAST_MODEL", "gemini-2.5-flash"),
+      fast_model=os.environ.get("BOARDLENS_FAST_MODEL", "gemini-3.5-flash-lite"),
       reasoning_model=os.environ.get(
-          "BOARDLENS_REASONING_MODEL", "gemini-2.5-pro"
+          "BOARDLENS_REASONING_MODEL", "gemini-3.8-flash"
       ),
-      ocr_model=os.environ.get("BOARDLENS_OCR_MODEL", "gemini-2.5-flash"),
+      ocr_model=os.environ.get("BOARDLENS_OCR_MODEL", "gemini-3.5-flash-lite"),
       ocr_fallback_model=os.environ.get(
-          "BOARDLENS_OCR_FALLBACK_MODEL", "gemini-2.5-pro"
+          "BOARDLENS_OCR_FALLBACK_MODEL", "gemini-3.8-flash"
       ),
       use_vertexai=_parse_bool(os.environ.get("GOOGLE_GENAI_USE_VERTEXAI")),
       gcp_project=os.environ.get("GOOGLE_CLOUD_PROJECT", ""),

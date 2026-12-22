@@ -2,11 +2,11 @@
 
 Architecture mirrors CBSE's multi-tier oversight model:
   Coordinator (`root_agent`)
+    ├── `intake_parser_agent`              (fast      — Stage 1: PDF/image OCR + JSON/text + OCR HITL)
     └── SequentialAgent (`cbse_evaluation_pipeline`)
-          1. `intake_parser_agent`         (Flash — PDF/image OCR + JSON/text + OCR HITL)
-          2. `value_point_evaluator_agent` (Pro   — 0.5-mark value points, E.C.O., alt methods)
-          3. `ahe_auditor_agent`           (Pro   — Asst. Head Examiner bias & total audit)
-          4. `parent_coach_agent`          (Flash — cross-mock trends, HITL save, coaching brief)
+          2. `value_point_evaluator_agent` (reasoning — 0.5-mark value points, E.C.O., alt methods)
+          3. `ahe_auditor_agent`           (reasoning — Asst. Head Examiner bias & total audit)
+          4. `parent_coach_agent`          (fast      — cross-mock trends, HITL save, coaching brief)
 
 Wrapped in an ADK `App` with `EventsCompactionConfig` + `LlmEventSummarizer` so
 long 39-question Science papers stay compact across multi-turn sessions.
@@ -15,6 +15,7 @@ long 39-question Science papers stay compact across multi-turn sessions.
 from __future__ import annotations
 
 from google.adk.agents import LlmAgent, SequentialAgent
+from google.adk.agents.context_cache_config import ContextCacheConfig
 from google.adk.apps import App, ResumabilityConfig
 from google.adk.apps.app import EventsCompactionConfig
 from google.adk.apps.llm_event_summarizer import LlmEventSummarizer
@@ -110,11 +111,10 @@ parent_coach_agent = LlmAgent(
 cbse_evaluation_pipeline = SequentialAgent(
     name="cbse_evaluation_pipeline",
     description=(
-        "Deterministic 4-stage CBSE evaluation pipeline: Intake/OCR -> "
-        "Value-Point Evaluation -> AHE Audit -> Parent Coaching."
+        "Deterministic 3-stage CBSE grading, audit & coaching pipeline after "
+        "intake verification: Value-Point Evaluation -> AHE Audit -> Parent Coaching."
     ),
     sub_agents=[
-        intake_parser_agent,
         value_point_evaluator_agent,
         ahe_auditor_agent,
         parent_coach_agent,
@@ -129,7 +129,7 @@ root_agent = LlmAgent(
         "supporting PDF/image handwriting OCR and JSON/text mock inputs."
     ),
     instruction=COORDINATOR_INSTRUCTION,
-    sub_agents=[cbse_evaluation_pipeline],
+    sub_agents=[intake_parser_agent, cbse_evaluation_pipeline],
     tools=[get_cross_mock_coaching_trends],
     before_model_callback=guardrail_before_model_callback,
     after_model_callback=guardrail_after_model_callback,
@@ -139,6 +139,11 @@ app = App(
     name="boardlens_agent",
     root_agent=root_agent,
     resumability_config=ResumabilityConfig(is_resumable=True),
+    context_cache_config=ContextCacheConfig(
+        min_tokens=4096,
+        ttl_seconds=1800,
+        cache_intervals=10,
+    ),
     events_compaction_config=EventsCompactionConfig(
         compaction_interval=4,
         overlap_size=1,

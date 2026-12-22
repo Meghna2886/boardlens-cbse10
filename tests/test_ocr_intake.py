@@ -113,8 +113,8 @@ class OcrIntakeTests(unittest.TestCase):
                   )
               ],
           )
-        # Page 2: Flash returns low confidence, Pro resolves it to 0.89.
-        if model_name == "gemini-2.5-flash":
+        # Page 2: Fast OCR model returns low confidence, fallback model resolves it to 0.89.
+        if model_name == "gemini-3.5-flash-lite":
           return ExtractedAnswerSheet(
               source_type="image",
               answers=[
@@ -150,8 +150,8 @@ class OcrIntakeTests(unittest.TestCase):
         )
 
       cfg = Settings(
-          ocr_model="gemini-2.5-flash",
-          ocr_fallback_model="gemini-2.5-pro",
+          ocr_model="gemini-3.5-flash-lite",
+          ocr_fallback_model="gemini-3.8-flash",
           ocr_confidence_threshold=0.80,
       )
       res = run_media_transcription(
@@ -167,9 +167,9 @@ class OcrIntakeTests(unittest.TestCase):
       self.assertEqual(
           calls,
           [
-              ([1], "gemini-2.5-flash"),
-              ([2], "gemini-2.5-flash"),
-              ([2], "gemini-2.5-pro"),
+              ([1], "gemini-3.5-flash-lite"),
+              ([2], "gemini-3.5-flash-lite"),
+              ([2], "gemini-3.8-flash"),
           ],
       )
       answers = res["extracted_sheet"]["answers"]
@@ -184,6 +184,35 @@ class OcrIntakeTests(unittest.TestCase):
       self.assertEqual(
           res["extracted_sheet"]["metadata"]["cover_grid_grand_total"], 16.5
       )
+      self.assertEqual(
+          res["extracted_sheet"]["metadata"]["cover_grid_section_totals"],
+          [{"section": "A", "marks": 4.0}],
+      )
+
+  def test_extracted_schema_compatible_with_gemini_developer_api(self) -> None:
+    def _contains_key(node: object, target: str) -> bool:
+      if isinstance(node, dict):
+        if target in node:
+          return True
+        return any(_contains_key(v, target) for v in node.values())
+      if isinstance(node, list):
+        return any(_contains_key(v, target) for v in node)
+      return False
+
+    schema = ExtractedAnswerSheet.model_json_schema()
+    self.assertFalse(_contains_key(schema, "additionalProperties"))
+
+  def test_ocr_value_error_not_misclassified_as_page_range_error(self) -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+      p1 = Path(tmp) / "p1.jpg"
+      p1.write_bytes(b"img")
+
+      def broken_ocr(**_kwargs):
+        raise ValueError("Simulated Gemini schema error")
+
+      res = run_media_transcription([str(p1)], ocr_fn=broken_ocr)
+      self.assertEqual(res["status"], "error")
+      self.assertEqual(res["error_code"], "OCR_EXECUTION_FAILED")
 
   def test_transcribe_no_escalation_flags_hitl(self) -> None:
     with tempfile.TemporaryDirectory() as tmp:

@@ -24,7 +24,11 @@ from typing import Any
 from boardlens_agent.config import Settings, get_gemini_api_key, get_settings
 from boardlens_agent.observability import redact_payload, redact_pii, trace_intent_and_outcome
 from boardlens_agent.prompts import OCR_EXTRACTION_PROMPT
-from boardlens_agent.schemas import CoverPageMetadata, EvaluationMode, ExtractedAnswer, ExtractedAnswerSheet
+from boardlens_agent.schemas import CoverPageMetadata, EvaluationMode, ExtractedAnswer, ExtractedAnswerSheet, SectionCoverTotal
+
+
+class _PageRangeError(ValueError):
+  """Internal sentinel distinguishing page-range validation errors from API errors."""
 
 try:
   from google.adk.tools.tool_context import ToolContext
@@ -213,12 +217,12 @@ def _merge_chunk_sheets(
       paper_id=paper_id,
   )
 
+  merged_section_totals: dict[str, float] = {}
   for chunk in chunks:
     warnings.extend(chunk.extraction_warnings)
     if chunk.metadata.cover_grid_section_totals:
-      cover_meta.cover_grid_section_totals.update(
-          chunk.metadata.cover_grid_section_totals
-      )
+      for entry in chunk.metadata.cover_grid_section_totals:
+        merged_section_totals[entry.section] = entry.marks
     if chunk.metadata.cover_grid_grand_total is not None:
       cover_meta.cover_grid_grand_total = chunk.metadata.cover_grid_grand_total
 
@@ -250,6 +254,11 @@ def _merge_chunk_sheets(
             and existing.evaluator_red_ink_marks is None
         ):
           existing.evaluator_red_ink_marks = ans.evaluator_red_ink_marks
+
+  cover_meta.cover_grid_section_totals = [
+      SectionCoverTotal(section=sec, marks=marks)
+      for sec, marks in merged_section_totals.items()
+  ]
 
   return _sanitize_extracted_sheet(
       ExtractedAnswerSheet(
@@ -354,7 +363,10 @@ def run_media_transcription(
             from pypdf import PdfReader  # pylint: disable=import-outside-toplevel
 
             total_pages = len(PdfReader(str(path)).pages)
-            selected = parse_page_range(page_range, total_pages)
+            try:
+              selected = parse_page_range(page_range, total_pages)
+            except ValueError as exc:
+              raise _PageRangeError(str(exc)) from exc
             if len(selected) > cfg.ocr_pdf_pages_per_chunk or page_range.strip():
               for group in plan_pdf_chunks(selected, cfg.ocr_pdf_pages_per_chunk):
                 pdf_chunks.append((_extract_pdf_chunk_bytes(path, group), group))
@@ -362,7 +374,7 @@ def run_media_transcription(
               pdf_chunks.append((path.read_bytes(), selected))
           except ImportError:
             if page_range.strip():
-              raise ValueError(
+              raise _PageRangeError(
                   "page_range requires 'pypdf'. Install requirements.txt or "
                   "omit page_range to transcribe the full PDF."
               )
@@ -423,7 +435,7 @@ def run_media_transcription(
             escalated_chunks += 1
           chunk_results.append(sheet)
           page_cursor += 1
-    except ValueError as exc:
+    except _PageRangeError as exc:
       outcome["status"] = "error"
       return {
           "status": "error",

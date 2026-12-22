@@ -17,24 +17,24 @@
 
 ## Architecture
 
-BoardLens mirrors CBSE's multi-tier oversight model using an ADK `LlmAgent` coordinator wrapped around a 4-stage `SequentialAgent`, with strategic Gemini model routing (Flash for fast intake/compaction/coaching, Pro for deep step-marking/E.C.O./AHE auditing and OCR fallback), resumable HITL checkpoints, and deterministic Python scoring tools so the LLM never invents invalid fractions or addition errors.
+BoardLens mirrors CBSE's multi-tier oversight model using an ADK `LlmAgent` coordinator delegating to a resumable OCR Intake agent followed by a 3-stage `SequentialAgent`, with strategic Gemini model routing (`gemini-3.5-flash-lite` for fast intake/compaction/coaching, `gemini-3.8-flash` for deep step-marking/E.C.O./AHE auditing and OCR fallback), resumable HITL checkpoints, ADK context caching, and deterministic Python scoring tools so the LLM never invents invalid fractions or addition errors.
 
 ```mermaid
 flowchart TD
-    Parent["Parent (PDF / Page Photos / JSON / Text)"] --> Coord["boardlens_coordinator<br/>(gemini-2.5-flash)"]
-    Coord --> Pipe["cbse_evaluation_pipeline (SequentialAgent)"]
+    Parent["Parent (PDF / Page Photos / JSON / Text)"] --> Coord["boardlens_coordinator<br/>(gemini-3.5-flash-lite)"]
+    Coord --> Intake["1. intake_parser_agent<br/>(gemini-3.5-flash-lite)<br/>PDF/Image OCR or JSON/Text"]
+    Intake -. "Confidence < 0.80<br/>(after 3.8-flash retry)" .-> HITL1["HITL: review_low_confidence_ocr"]
+    Intake --> Pipe["cbse_evaluation_pipeline (SequentialAgent)"]
 
     subgraph Pipe
         direction TB
-        Intake["1. intake_parser_agent<br/>(gemini-2.5-flash)<br/>PDF/Image OCR or JSON/Text"] --> Eval["2. value_point_evaluator_agent<br/>(gemini-2.5-pro)<br/>0.5-mark steps, E.C.O., alt methods"]
-        Eval --> AHE["3. ahe_auditor_agent<br/>(gemini-2.5-pro)<br/>Totals, half-up rounding, bias"]
-        AHE --> Coach["4. parent_coach_agent<br/>(gemini-2.5-flash)<br/>Trends & 10-min brief"]
+        Eval["2. value_point_evaluator_agent<br/>(gemini-3.8-flash)<br/>0.5-mark steps, E.C.O., alt methods"] --> AHE["3. ahe_auditor_agent<br/>(gemini-3.8-flash)<br/>Totals, half-up rounding, bias"]
+        AHE --> Coach["4. parent_coach_agent<br/>(gemini-3.5-flash-lite)<br/>Trends & 10-min brief"]
     end
 
-    Intake -. "Confidence < 0.80<br/>(after Pro retry)" .-> HITL1["HITL: review_low_confidence_ocr"]
     Coach -. "Before DB write" .-> HITL2["HITL: save_mock_attempt_with_confirmation"]
     HITL2 --> DB[("SQLite History &<br/>Async Consolidated Memory")]
-    Coord <--> Sess[("ADK DatabaseSessionService +<br/>EventsCompactionConfig")]
+    Coord <--> Sess[("ADK DatabaseSessionService +<br/>EventsCompactionConfig + ContextCacheConfig")]
 ```
 
 ### v1 Image/PDF Handwriting OCR Pipeline
@@ -43,7 +43,7 @@ flowchart TD
 - **Transport:** Sends payloads `<= 18 MB` inline via `types.Part.from_bytes` and automatically switches larger files to the Gemini Files API (`client.files.upload`).
 - **Multi-page PDF chunking & stitching:** Splits long PDFs into 4-page chunks (configurable via `BOARDLENS_OCR_PDF_PAGES_PER_CHUNK` when `pypdf` is installed, with optional `page_range` such as `"1-4,7"`) and stitches answers that spill across consecutive pages by `question_number`.
 - **Structured extraction (`ExtractedAnswerSheet`):** Captures left-margin question numbers, verbatim active text (ignoring crossed-out rough work without silently fixing grammar/units), LaTeX math/chemical formulas, diagram outlines/labels/arrows, and optional red-ink evaluator marks (`teacher_audit` mode).
-- **Confidence escalation + HITL:** Any chunk containing an answer with `ocr_confidence < 0.80` (or an `ambiguity_reason`) automatically escalates from `gemini-2.5-flash` to `gemini-2.5-pro`. Anything still below `0.80` pauses via ADK `ToolContext.request_confirmation` (`review_low_confidence_ocr`) so the parent can verify against the physical notebook before grading.
+- **Confidence escalation + HITL:** Any chunk containing an answer with `ocr_confidence < 0.80` (or an `ambiguity_reason`) automatically escalates from `gemini-3.5-flash-lite` to `gemini-3.8-flash`. Anything still below `0.80` pauses via ADK `ToolContext.request_confirmation` (`review_low_confidence_ocr`) so the parent can verify against the physical notebook before grading.
 
 ---
 
@@ -53,7 +53,7 @@ flowchart TD
 | :--- | :--- |
 | **Tool & Interface Design** | 9 typed tools in `boardlens_agent/tools/` with detailed docstrings, strict Pydantic v2 0.5-mark schemas (`schemas.py`), guided error responses (`error_code` + `recovery_hint`), and sanitized ADK signatures (internal DI hooks, `db_path`, and HITL bypass flags are kept out of LLM-facing signatures). |
 | **Context & Memory** | Explicit CBSE persona constitutions (`prompts.py`), ADK `App` with `EventsCompactionConfig` + `LlmEventSummarizer` (`agent.py`), persistent `DatabaseSessionService` (`main.py`), SQLite `MockHistoryStore`, and non-blocking `asyncio.to_thread` memory consolidation (`memory.py`). |
-| **Orchestration & Logic** | Coordinator + 4-stage `SequentialAgent` (`agent.py`), Flash/Pro model routing (`config.py`), `before_model_callback` / `after_model_callback` for PII scrubbing, prompt-injection blocking, tone safety, and non-0.5 fraction detection (`callbacks.py`), and resumable HITL gates (`ResumabilityConfig(is_resumable=True)`). |
+| **Orchestration & Logic** | Coordinator + 4-stage `SequentialAgent` (`agent.py`), tiered fast/reasoning Gemini model routing (`config.py`), `before_model_callback` / `after_model_callback` for PII scrubbing, prompt-injection blocking, tone safety, and non-0.5 fraction detection (`callbacks.py`), and resumable HITL gates (`ResumabilityConfig(is_resumable=True)`). |
 | **Observability & Tracing** | Single-line structured JSON logging (`JsonLogFormatter`), paired `tool_intent` / `tool_outcome` events with latency, OpenTelemetry spans (`trace_intent_and_outcome`), and regex-based PII redaction that protects scientific constants (`300000000 m/s`, `6.02214076`) while scrubbing names, schools, roll numbers, emails, phones, and API keys (`observability.py`). |
 | **Infrastructure & CI/CD** | Deterministic golden evaluation suite (`eval/run_eval.py`), 4 `unittest` suites (`tests/`), GCP Secret Manager integration with env-var fallback (`config.py`), Terraform Cloud Run v2 + Artifact Registry + least-privilege IAM IaC (`infra/`), `Dockerfile`, GitHub Actions CI (`.github/workflows/ci.yml`), and a public-hygiene gate (`scripts/check_public_hygiene.sh`). |
 

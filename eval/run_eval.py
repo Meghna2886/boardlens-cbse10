@@ -193,7 +193,7 @@ def run_suite() -> list[EvalResult]:
         and stitched[0]["page_numbers"] == [1, 2]
         and ocr_res["escalated_to_pro_chunks"] == 1
         and ocr_res["needs_parent_hitl"] is True
-        and "gemini-2.5-pro" in models_seen
+        and "gemini-3.8-flash" in models_seen
     )
     results.append(
         EvalResult(
